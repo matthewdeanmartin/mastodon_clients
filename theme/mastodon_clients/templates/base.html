@@ -2,6 +2,10 @@
 <html lang="{{ DEFAULT_LANG }}" data-theme="editorial" data-mode="system">
 <head>
   <meta charset="utf-8">
+  {# GitHub Pages cannot send headers, so the policy lives here. The only third
+     party allowed is GoatCounter, and only in builds that use it. #}
+  {% set goat = GOATCOUNTER_URL | default('') %}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{% if goat %} https://gc.zgo.at/count.js{% endif %}; style-src 'self'; img-src 'self'{% if goat %} {{ goat }}{% endif %}; connect-src {{ goat or "'none'" }}; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Each page sets its own title and description; spec 26 requires both be unique. #}
   <title>{% block title %}{{ SITENAME }}{% endblock %}</title>
@@ -92,8 +96,10 @@
       </nav>
     </div>
   </footer>
-  {% if GOATCOUNTER_URL | default('') %}
-  <script data-goatcounter="{{ GOATCOUNTER_URL }}" async src="https://gc.zgo.at/count.js"></script>
+  {% if goat %}
+  <script data-goatcounter="{{ GOATCOUNTER_URL }}" async src="https://gc.zgo.at/count.js"
+          integrity="sha384-2UjvVpptg4JlEVgJI2PdscrjOjPcil/4F1ZvIMJ81CShQnEDSlPI+l4PfogvTLYi"
+          crossorigin="anonymous"></script>
   {% endif %}
   {% block scripts %}{% endblock %}
 </body>
