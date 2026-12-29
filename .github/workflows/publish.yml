@@ -88,9 +88,10 @@ jobs:
           # that shipped a thousand broken links on a build reporting success.
           # `make build-prod` already fails on this via check_local_links; this is
           # a second, independent look at the artifact about to be published.
-          if grep -rhoE 'href="/[^"]*"' output/ | grep -v '^href="/mastodon_clients' | grep -q .; then
+          bad=$(grep -rhoE 'href="/[^"]*"' output/ | grep -v '^href="/mastodon_clients' | sort -u || true)
+          if [ -n "$bad" ]; then
             echo "::error::Internal links are missing the /mastodon_clients prefix:"
-            grep -rhoE 'href="/[^"]*"' output/ | grep -v '^href="/mastodon_clients' | sort -u | head -20
+            head -20 <<< "$bad"
             exit 1
           fi
       - name: Upload the site artifact
